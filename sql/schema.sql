@@ -1,0 +1,36 @@
+CREATE DATABASE IF NOT EXISTS sistema_login CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE sistema_login;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARBINARY(60) NOT NULL,
+  role ENUM('admin','user') NOT NULL DEFAULT 'user',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_login_at DATETIME NULL,
+  INDEX idx_username (username)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS card_status (
+  module_key VARCHAR(40) NOT NULL,
+  status ENUM('Pronto','Atualizando','Em desenvolvimento') NOT NULL DEFAULT 'Pronto',
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (module_key)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS login_audit (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL,
+  success TINYINT(1) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  client_host VARCHAR(100) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS status_audit (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  module_key VARCHAR(40) NOT NULL,
+  new_status ENUM('Pronto','Atualizando','Em desenvolvimento') NOT NULL,
+  changed_by VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
